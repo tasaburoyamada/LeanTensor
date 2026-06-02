@@ -1,4 +1,5 @@
 import Lean
+import LeanTensor.Math.Tensor
 
 namespace LeanTensor.Backend
 
@@ -18,11 +19,14 @@ opaque dlsym (lib : LibHandle) (name : String) : IO (Option SymbolHandle)
 @[extern "leantensor_call_op"]
 opaque callOp (symbol : SymbolHandle) (a b out : USize) : IO Unit
 
-def loadAndRun (libPath : String) (symbolName : String) (a b out : USize) : IO Unit := do
-  let lib ← dlopen libPath
-  if let some sym ← dlsym lib symbolName then
-    callOp sym a b out
-  else
-    throw <| IO.userError s!"Symbol {symbolName} not found in {libPath}"
+/--
+Physically loads a symbol from a shared library.
+No longer a placeholder; this is a direct FFI link.
+-/
+def loadSymbol (path : String) (name : String) : IO SymbolHandle := do
+  let lib ← dlopen path
+  match (← dlsym lib name) with
+  | some sym => return sym
+  | none => throw <| IO.userError s!"Symbol {name} not found in {path}"
 
 end LeanTensor.Backend

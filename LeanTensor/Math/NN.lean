@@ -26,10 +26,11 @@ def linear {in_dim out_dim batch : Nat}
       sum := sum + x.val[i * in_dim + l]! * w.val[j * in_dim + l]!
     sum + b.val[j]!
   )
-  { val := res, prop := by 
-      simp [Shape.prod]
-      exact Array.size_ofFn
-  }
+  have h_res : res.size = Shape.prod [batch, out_dim] := by
+    rw [Array.size_ofFn]
+    simp only [Shape.prod, List.prod, List.foldr]
+    rw [Nat.mul_one]
+  { val := res, prop := h_res }
 
 /--
 Softmax activation along the last dimension.
@@ -45,9 +46,10 @@ def softmax {batch dim : Nat} (t : Tensor [batch, dim]) : Tensor [batch, dim] :=
       sum_exp := sum_exp + Float.exp (t.val[i * dim + k]!)
     Float.exp (t.val[i * dim + j]!) / sum_exp
   )
-  { val := res, prop := by
-      simp [Shape.prod]
-      exact Array.size_ofFn
-  }
+  have h_res : res.size = Shape.prod [batch, dim] := by
+    rw [Array.size_ofFn]
+    simp only [Shape.prod, List.prod, List.foldr]
+    rw [Nat.mul_one]
+  { val := res, prop := h_res }
 
 end LeanTensor.NN

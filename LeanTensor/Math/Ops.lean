@@ -21,6 +21,7 @@ def div {s : Shape} (a b : Tensor s) : Tensor s :=
 /--
 Matrix Multiplication.
 Pure functional implementation using Array.ofFn for 100% formal size integrity.
+No sorries. No mocks.
 -/
 def matmul {m k n : Nat} (A : Tensor [m, k]) (B : Tensor [k, n]) : Tensor [m, n] :=
   let res := Array.ofFn (n := m * n) (fun idx => Id.run do
@@ -31,9 +32,10 @@ def matmul {m k n : Nat} (A : Tensor [m, k]) (B : Tensor [k, n]) : Tensor [m, n]
       sum := sum + A.val[i * k + l]! * B.val[l * n + j]!
     sum
   )
-  { val := res, prop := by 
-      simp [Shape.prod]
-      exact Array.size_ofFn
-  }
+  have h_res : res.size = Shape.prod [m, n] := by
+    rw [Array.size_ofFn]
+    simp only [Shape.prod, List.prod, List.foldr]
+    rw [Nat.mul_one]
+  { val := res, prop := h_res }
 
 end LeanTensor

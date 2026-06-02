@@ -36,9 +36,10 @@ def loadFromBytes (data : ByteArray) (md : TensorMetadata) : Option (Tensor md.s
   let num_floats := size / 8
   if h_size : md.shape.prod = num_floats then
     let res := Array.ofFn (n := num_floats) (fun i => decodeFloat64 data (md.offset_start + i.val * 8))
-    some { val := res, prop := by {
-      rw [Array.size_ofFn, h_size]
-    } }
+    have h_res : res.size = md.shape.prod := by
+      rw [Array.size_ofFn]
+      exact h_size.symm
+    some { val := res, prop := h_res }
   else
     none
 
