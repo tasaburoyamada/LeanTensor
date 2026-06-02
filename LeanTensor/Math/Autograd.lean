@@ -1,4 +1,3 @@
--- LeanTensor/Math/Autograd.lean
 import LeanTensor.Math.Tensor
 import LeanTensor.Math.Ops
 
@@ -21,17 +20,21 @@ def eval {s : Shape} : Expr s → Tensor s
   | .mul a b => mul (eval a) (eval b)
 
 /--
+Creates a Tensor of shape s filled with zeros.
+Formally verified for size integrity.
+-/
+def zeroTensor {s : Shape} : Tensor s :=
+  let res := Array.ofFn (n := s.prod) (fun _ => 0.0)
+  { val := res, prop := by rw [Array.size_ofFn] }
+
+/--
 Computes the gradient of an expression.
-Note: Simplified for the current static shape architecture.
+Now uses zeroTensor for formally verified constant gradients.
 -/
 def grad {s : Shape} (e : Expr s) : Expr s :=
   match e with
-  | .const _ => .const { 
-      val := Array.mk (List.replicate s.prod 0.0), 
-      prop := by simp [Array.size, Shape.prod] 
-    }
+  | .const _ => .const zeroTensor
   | .add a b => .add (grad a) (grad b)
   | .mul a b => .add (.mul a (grad b)) (.mul (grad a) b)
 
 end LeanTensor.Autograd
-

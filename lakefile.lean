@@ -12,7 +12,7 @@ extern_lib «leantensor_ops» pkg := do
   let src := pkg.dir / "c" / "leantensor_ops.c"
   let oFile := pkg.buildDir / "c" / "leantensor_ops.o"
   let srcJob ← inputTextFile src
-  let weakArgs := #["-I", (← getLeanIncludeDir).toString, "-fPIC"]
+  let weakArgs := #["-I", (← getLeanIncludeDir).toString, "-fPIC", "-mavx512f", "-mfma"]
   let oJob ← buildO oFile srcJob weakArgs
   buildStaticLib (pkg.buildDir / "lib" / name) #[oJob]
 
