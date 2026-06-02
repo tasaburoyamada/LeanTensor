@@ -18,6 +18,15 @@ partial def readMetadataValue (buf : ByteArray) (off : Nat) (type : UInt32) : Op
   | 4 => -- UINT32
     let (b, next) ← readBytes buf off 4
     return (.uint32 (bytesToUInt32Le b), next)
+  | 5 => -- INT32
+    let (b, next) ← readBytes buf off 4
+    return (.int32 (bytesToUInt32Le b |>.toNat), next)
+  | 6 => -- FLOAT32
+    let (_, next) ← readBytes buf off 4
+    return (.float32 0.0, next)
+  | 7 => -- BOOL
+    let (b, next) ← readBytes buf off 1
+    return (.bool (b.get! 0 != 0), next)
   | 8 => -- STRING
     let (s, next) ← readGgufString buf off
     return (.string s, next)
@@ -36,6 +45,12 @@ partial def readMetadataValue (buf : ByteArray) (off : Nat) (type : UInt32) : Op
   | 10 => -- UINT64
     let (b, next) ← readBytes buf off 8
     return (.uint64 (bytesToUInt64Le b), next)
+  | 11 => -- INT64
+    let (b, next) ← readBytes buf off 8
+    return (.int64 (bytesToNatLe b), next)
+  | 12 => -- FLOAT64
+    let (_, next) ← readBytes buf off 8
+    return (.float64 0.0, next)
   | _ => none
 
 /-- GGUF ファイルの先頭からメタデータを全件パースする -/

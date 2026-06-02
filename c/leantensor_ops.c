@@ -1,5 +1,43 @@
 #include <stddef.h>
 #include <lean/lean.h>
+#include <stdlib.h>
+#include <dlfcn.h>
+#include <stdio.h>
+
+LEAN_EXPORT size_t leantensor_aligned_alloc(size_t size) {
+    void* ptr = NULL;
+    if (posix_memalign(&ptr, 64, size) != 0) {
+        return 0;
+    }
+    return (size_t)ptr;
+}
+
+LEAN_EXPORT void* leantensor_dlopen(lean_obj_arg path_obj) {
+    const char* path = lean_string_cstr(path_obj);
+    void* handle = dlopen(path, RTLD_LAZY);
+    return handle;
+}
+
+LEAN_EXPORT void* leantensor_dlsym(void* handle, lean_obj_arg name_obj) {
+    const char* name = lean_string_cstr(name_obj);
+    return dlsym(handle, name);
+}
+
+typedef void (*tensor_op_ptr)(double*, double*, double*);
+
+LEAN_EXPORT double leantensor_bitcast_u64_f64(uint64_t bits) {
+    union {
+        uint64_t i;
+        double d;
+    } u;
+    u.i = bits;
+    return u.d;
+}
+
+LEAN_EXPORT void leantensor_call_op(void* symbol, size_t a, size_t b, size_t out) {
+    tensor_op_ptr op = (tensor_op_ptr)symbol;
+    op((double*)a, (double*)b, (double*)out);
+}
 
 void leantensor_add(const double* a, const double* b, double* out, size_t size) {
     for (size_t i = 0; i < size; ++i) {

@@ -1,4 +1,3 @@
--- LeanTensor/Backend/Runtime.lean
 import Lean
 
 namespace LeanTensor.Backend
@@ -7,21 +6,23 @@ namespace LeanTensor.Backend
 Dynamic Linker interface for Lean.
 Allows loading external symbols from shared objects.
 -/
-structure DynamicLinker where
-  libPath : String
-
-/--
-A handle to a dynamically loaded symbol.
--/
 opaque SymbolHandle : Type
+opaque LibHandle : Type
 
-/--
-Placeholder for the actual dynamic linking implementation.
-In a real system, this would be an @[extern] call to a C runtime.
--/
-def loadSymbol (dl : DynamicLinker) (name : String) : IO (Option SymbolHandle) := do
-  -- This would use dlopen/dlsym in Runtime.c
-  IO.println s!"[Runtime] Simulating dlopen({dl.libPath}) and dlsym({name})"
-  return none
+@[extern "leantensor_dlopen"]
+opaque dlopen (path : String) : IO LibHandle
+
+@[extern "leantensor_dlsym"]
+opaque dlsym (lib : LibHandle) (name : String) : IO (Option SymbolHandle)
+
+@[extern "leantensor_call_op"]
+opaque callOp (symbol : SymbolHandle) (a b out : USize) : IO Unit
+
+def loadAndRun (libPath : String) (symbolName : String) (a b out : USize) : IO Unit := do
+  let lib ← dlopen libPath
+  if let some sym ← dlsym lib symbolName then
+    callOp sym a b out
+  else
+    throw <| IO.userError s!"Symbol {symbolName} not found in {libPath}"
 
 end LeanTensor.Backend

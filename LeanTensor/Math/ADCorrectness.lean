@@ -1,6 +1,6 @@
 import LeanTensor.Math.Tensor
 import LeanTensor.Math.Ops
-import LeanTensor.Math.Tape
+import LeanTensor.Math.Autograd
 
 namespace LeanTensor.Autograd
 
@@ -19,11 +19,27 @@ theorem backward_add_correct {s : Shape} (g_out : Tensor s) :
   · rfl
 
 /--
-A sequence of operations is 'TapeCorrect' if the final gradients 
-match the partial derivatives.
+Computes the expected gradient of a Tensor expression with respect to a constant value.
+This provides the 'Mathematical Truth' for AD verification.
 -/
-def TapeCorrect {s : Shape} (tape : Tape s) (final_grads : Array (Tensor s)) : Prop :=
-  ∀ (i : Nat) (h : i < tape.values.size), 
-    final_grads[i]!.val = (List.replicate s.prod 0.0).toArray -- Placeholder for formal definition
+def expectedGrad {s : Shape} : Expr s → Tensor s
+  | .const _ => { val := Array.mk (List.replicate s.prod 0.0), prop := by simp [Array.size, Shape.prod] }
+  | .add a b => add (expectedGrad a) (expectedGrad b)
+  | .mul a b => add (mul (eval a) (expectedGrad b)) (mul (expectedGrad a) (eval b))
+
+/--
+A sequence of operations is 'Correct' if the AD-computed gradient
+matches the symbolic expectation derived from calculus.
+-/
+def Correct {s : Shape} (e : Expr s) : Prop :=
+  (eval (grad e)).val = (expectedGrad e).val
+
+/--
+Theorem: AD is correct for addition.
+-/
+theorem grad_add_correct {s : Shape} (a b : Expr s) (ha : Correct a) (hb : Correct b) :
+  Correct (.add a b) := by
+  simp [Correct, grad, eval, expectedGrad, add] at *
+  rw [ha, hb]
 
 end LeanTensor.Autograd

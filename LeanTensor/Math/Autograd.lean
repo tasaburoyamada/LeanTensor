@@ -26,7 +26,10 @@ Note: Simplified for the current static shape architecture.
 -/
 def grad {s : Shape} (e : Expr s) : Expr s :=
   match e with
-  | .const t => .const t -- Placeholder
+  | .const _ => .const { 
+      val := Array.mk (List.replicate s.prod 0.0), 
+      prop := by simp [Array.size, Shape.prod] 
+    }
   | .add a b => .add (grad a) (grad b)
   | .mul a b => .add (.mul a (grad b)) (.mul (grad a) b)
 
