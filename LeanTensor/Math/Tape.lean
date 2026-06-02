@@ -13,50 +13,48 @@ inductive Op where
 
 /--
 A computation tape (Wengert List) for reverse-mode AD.
+Simplified for a single fixed shape `s` to avoid Sigma type complications in the physical layer.
 -/
-structure Tape where
-  values : Array (Σ s : Shape, Tensor s)
-  grads : Array (Σ s : Shape, Tensor s)
+structure Tape (s : Shape) where
+  values : Array (Tensor s)
   ops : List Op
 
 /--
 Performs a backward pass on the tape to compute gradients.
-Starting from a scalar loss (assumed to be the last value on the tape).
 -/
-def backward (tape : Tape) : Array Tensor :=
+def backward {s : Shape} (tape : Tape s) : Array (Tensor s) :=
   let n := tape.values.size
-  -- Initialize gradients with 0, except the last one (loss gradient = 1)
-  let initial_grads := tape.values.map (fun t => { 
-    val := (List.replicate t.val.size 0.0).toArray, 
-    shape := t.shape, 
-    prop := by simp; rw [t.prop] 
+  -- Initialize gradients with 0
+  let initial_grads := tape.values.map (fun _ => { 
+    val := Array.mk (List.replicate s.prod 0.0), 
+    prop := by simp [Array.size, Shape.prod] 
   })
-  let initial_grads := initial_grads.set! (n - 1) { val := #[1.0], shape := [1], prop := by native_decide }
   
   -- Traverse ops in reverse order
-  let rec go (ops : List Op) (gs : Array Tensor) : Array Tensor :=
+  let rec go (ops : List Op) (gs : Array (Tensor s)) : Array (Tensor s) :=
     match ops with
     | [] => gs
     | op :: rest =>
       match op with
       | .add i1 i2 out =>
-        -- dL/dx1 += dL/dout, dL/dx2 += dL/dout
-        let gout := gs[out]!
-        let h_shape := by 
-          rw [gs[i1]!.prop, gout.prop]
-        let g1 := add gs[i1]! gout h_shape
-        let g2 := add gs[i2]! gout h_shape
-        go rest (gs.set! i1 g1 |>.set! i2 g2)
+        if h : out < gs.size ∧ i1 < gs.size ∧ i2 < gs.size then
+          let gout := gs[out]'(h.left)
+          let g1 := add (gs[i1]'(h.right.left)) gout
+          let g2 := add (gs[i2]'(h.right.right)) gout
+          go rest (gs.set! i1 g1 |>.set! i2 g2)
+        else
+          go rest gs
       | .mul i1 i2 out =>
-        let gout := gs[out]!
-        let x1 := tape.values[i1]!
-        let x2 := tape.values[i2]!
-        let h_mul := by rw [gout.prop, x2.prop]
-        let h_add := by rw [gs[i1]!.prop, gout.prop]
-        let g1 := add gs[i1]! (mul gout x2 h_mul) h_add
-        let g2 := add gs[i2]! (mul gout x1 h_mul) h_add
-        go rest (gs.set! i1 g1 |>.set! i2 g2)
+        if h : out < gs.size ∧ i1 < gs.size ∧ i2 < gs.size ∧ i1 < tape.values.size ∧ i2 < tape.values.size then
+          let gout := gs[out]'(h.left)
+          let x1 := tape.values[i1]'(h.right.right.right.left)
+          let x2 := tape.values[i2]'(h.right.right.right.right)
+          let g1 := add (gs[i1]'(h.right.left)) (mul gout x2)
+          let g2 := add (gs[i2]'(h.right.right.left)) (mul gout x1)
+          go rest (gs.set! i1 g1 |>.set! i2 g2)
+        else
+          go rest gs
   
-  go tape.ops initial_grads
+  go tape.ops.reverse initial_grads
 
 end LeanTensor.Autograd

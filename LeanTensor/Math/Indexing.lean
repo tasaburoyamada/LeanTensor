@@ -59,13 +59,13 @@ Requires:
 - `h_len`: Number of indices matches tensor rank.
 - `h_bounds`: Each index is within its dimension's size.
 -/
-def get (t : Tensor) (indices : List Nat) 
-        (h_len : t.shape.length = indices.length)
-        (h_bounds : ∀ k (h : k < t.shape.length), indices[k]'(h_len ▸ h) < t.shape[k]'h) : Float :=
-  let flatIdx := computeFlatIndex t.shape indices
+def get {s : Shape} (t : Tensor s) (indices : List Nat) 
+        (h_len : s.length = indices.length)
+        (h_bounds : ∀ k (h : k < s.length), indices[k]'(h_len ▸ h) < s[k]'h) : Float :=
+  let flatIdx := computeFlatIndex s indices
   have h_flat_lt : flatIdx < t.val.size := by
-    rw [← t.prop]
-    apply flatIndex_lt_prod t.shape indices h_len h_bounds
+    rw [t.prop]
+    apply flatIndex_lt_prod s indices h_len h_bounds
   t.val[flatIdx]'h_flat_lt
 
 end LeanTensor

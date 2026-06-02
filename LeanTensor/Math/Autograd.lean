@@ -9,8 +9,8 @@ A computation graph node for Tensors.
 -/
 inductive Expr (s : Shape) where
   | const (t : Tensor s) : Expr s
-  | add {s1 s2 : Shape} (a : Expr s1) (b : Expr s2) : Expr s
-  | mul {s1 s2 : Shape} (a : Expr s1) (b : Expr s2) : Expr s
+  | add (a : Expr s) (b : Expr s) : Expr s
+  | mul (a : Expr s) (b : Expr s) : Expr s
 
 /--
 Evaluates the expression to get the resulting Tensor.
@@ -31,3 +31,4 @@ def grad {s : Shape} (e : Expr s) : Expr s :=
   | .mul a b => .add (.mul a (grad b)) (.mul (grad a) b)
 
 end LeanTensor.Autograd
+

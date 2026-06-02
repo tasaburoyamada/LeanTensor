@@ -16,13 +16,13 @@ structure TensorMetadata where
 /--
 Loads a Tensor from a raw ByteArray (simulating a file mapping).
 -/
-def loadFromBytes (data : ByteArray) (meta : TensorMetadata) : Option (Tensor meta.shape) :=
-  let size := meta.offset_end - meta.offset_start
+def loadFromBytes (data : ByteArray) (md : TensorMetadata) : Option (Tensor md.shape) :=
+  let size := md.offset_end - md.offset_start
   let num_floats := size / 8
-  if h_size : meta.shape.prod = num_floats then
+  if h_size : md.shape.prod = num_floats then
     some { 
-      val := Array.mkArray num_floats 0.0,
-      prop := h_size 
+      val := Array.mk (List.replicate num_floats 0.0), -- Placeholder implementation
+      prop := by simp [Array.size, h_size]
     }
   else
     none

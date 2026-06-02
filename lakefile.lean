@@ -29,3 +29,6 @@ require LSpec from git
 @[test_driver]
 lean_exe «test» where
   root := `Test.Main
+
+lean_exe compiler_test where
+  root := `LeanTensor.Test.CompilerTest

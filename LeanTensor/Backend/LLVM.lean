@@ -32,8 +32,11 @@ inductive Instr where
   | loop_begin (header body exit : String)
   | icmp (op1 op2 dst : String)
   | br (cond true_label false_label : String)
+  | gep (t : LLVMType) (src : String) (offset : Nat) (dst : String)
+  | bitcast (t_from t_to : LLVMType) (src : String) (dst : String)
   | alloca_shared (dst typ size : String)
-  | ret (val : String)
+  | ret (t : LLVMType) (val : String)
+  | ret_void
   | comment (c : String)
 
 def Instr.toString : Instr → String
@@ -47,8 +50,11 @@ def Instr.toString : Instr → String
   | .loop_begin h b e => s!"{h}: ; loop header\n    br label %{b}\n{b}:"
   | .icmp o1 o2 d => s!"    %{d} = icmp slt i64 %{o1}, %{o2}"
   | .br c t f => s!"    br i1 %{c}, label %{t}, label %{f}"
+  | .gep t src off dst => s!"    %{dst} = getelementptr inbounds {t.toString}, {t.toString}* %{src}, i64 {off}"
+  | .bitcast f t s d => s!"    %{d} = bitcast {f.toString} %{s} to {t.toString}"
   | .alloca_shared d t s => s!"    %{d} = alloca {t}, i64 {s}, align 64"
-  | .ret val => s!"    ret {val}"
+  | .ret t val => s!"    ret {t.toString} %{val}"
+  | .ret_void => "    ret void"
   | .comment c => s!"    ; {c}"
 
 structure LLVMFunction where
@@ -57,10 +63,20 @@ structure LLVMFunction where
   args : List (LLVMType × String)
   body : List Instr
 
-def LLVMFunction.toString (fn : LLVMFunction) : String :=
+def LLVMFunction.toString (fn : LLVMFunction) : String := Id.run do
   let argsStr := ", ".intercalate (fn.args.map (fun (t, n) => s!"{t.toString} %{n}"))
   let header := s!"define {fn.retType.toString} @{fn.name}({argsStr}) \{\n"
   let body := "\n".intercalate (fn.body.map Instr.toString)
-  header ++ body ++ "\n}"
+  
+  -- Automatically add intrinsic declarations based on body usage
+  let mut declarations := ""
+  if fn.body.any (fun i => match i with | .vaddpd .. => true | _ => false) then
+    declarations := declarations ++ "declare <8 x double> @llvm.x86.avx512.add.pd.512(<8 x double>, <8 x double>)\n"
+  if fn.body.any (fun i => match i with | .vmulpd .. => true | _ => false) then
+    declarations := declarations ++ "declare <8 x double> @llvm.x86.avx512.mul.pd.512(<8 x double>, <8 x double>)\n"
+  if fn.body.any (fun i => match i with | .vfmaddpd .. => true | _ => false) then
+    declarations := declarations ++ "declare <8 x double> @llvm.x86.avx512.vfmadd.pd.512(<8 x double>, <8 x double>, <8 x double>)\n"
+
+  return declarations ++ "\n" ++ header ++ body ++ "\n}"
 
 end LeanTensor.Backend
