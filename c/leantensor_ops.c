@@ -113,20 +113,36 @@ void leantensor_matmul(const double* a, const double* b, double* out, size_t M, 
         }
     }
 }
-void fused_linear(const double* x, const double* weight, const double* bias, double* out, size_t size) {
-    for (size_t i = 0; i < size; ++i) {
-        out[i] = ((x[i] * weight[i]) + bias[i]);
+void fused_linear_matrix(const double* x, const double* weight, const double* bias, double* out, size_t batch, size_t in_dim, size_t out_dim) {
+    // y = x * weight_T + bias
+    // x: [batch, in_dim]
+    // weight: [out_dim, in_dim] (transposed in computation for efficiency)
+    // bias: [out_dim]
+    // out: [batch, out_dim]
+
+    for (size_t i = 0; i < batch; ++i) { // iterate over batch
+        for (size_t j = 0; j < out_dim; ++j) { // iterate over output dimensions
+            double sum = 0.0;
+            for (size_t k = 0; k < in_dim; ++k) { // iterate over input dimensions
+                sum += x[i * in_dim + k] * weight[j * in_dim + k];
+            }
+            out[i * out_dim + j] = sum + bias[j];
+        }
     }
 }
 
-lean_object* fused_linear_lean(lean_object* x_obj, lean_object* weight_obj, lean_object* bias_obj) {
-    size_t n = lean_sarray_size(x_obj);
-    lean_object* res = lean_alloc_sarray(sizeof(double), n, n);
+lean_object* fused_linear_lean(lean_object* x_obj, lean_object* weight_obj, lean_object* bias_obj, lean_object* batch_obj, lean_object* in_dim_obj, lean_object* out_dim_obj) {
+    size_t batch = lean_unbox(batch_obj);
+    size_t in_dim = lean_unbox(in_dim_obj);
+    size_t out_dim = lean_unbox(out_dim_obj);
+
+    lean_object* res = lean_alloc_sarray(sizeof(double), batch * out_dim, batch * out_dim);
     double* res_p = lean_float_array_cptr(res);
     const double* x_p = lean_float_array_cptr(x_obj);
     const double* weight_p = lean_float_array_cptr(weight_obj);
     const double* bias_p = lean_float_array_cptr(bias_obj);
-    fused_linear(x_p, weight_p, bias_p, res_p, n);
+    
+    fused_linear_matrix(x_p, weight_p, bias_p, res_p, batch, in_dim, out_dim);
     return res;
 }
 

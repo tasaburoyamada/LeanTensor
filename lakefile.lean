@@ -6,6 +6,7 @@ package «LeanTensor» where
 
 lean_lib «LeanTensor» where
   -- add library configuration options here
+  srcDir := "Lib"
 
 extern_lib «leantensor_ops» pkg := do
   let name := nameToStaticLib "leantensor_ops"
@@ -23,12 +24,12 @@ lean_exe «lean-tensor» where
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git"
 
-require LSpec from git
-  "https://github.com/yatima-inc/LSpec.git" @ "main"
+-- require LSpec from git
+--  "https://github.com/yatima-inc/LSpec.git" @ "main"
 
 @[test_driver]
 lean_exe «test» where
   root := `Test.Main
 
 lean_exe compiler_test where
-  root := `LeanTensor.Test.CompilerTest
+  root := `Test.CompilerTest
