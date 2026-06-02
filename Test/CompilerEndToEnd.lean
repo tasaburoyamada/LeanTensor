@@ -1,5 +1,5 @@
-import Lib.Driver
-import Lib.Compiler
+import Driver
+import Compiler
 Test.CustomTestFramework
 Math.Shape
 

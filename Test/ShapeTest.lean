@@ -1,5 +1,5 @@
-import Lib.LSpec
-import Lib.LeanTensor
+import LSpec
+import LeanTensor
 
 open LSpec
 

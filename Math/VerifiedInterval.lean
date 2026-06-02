@@ -1,5 +1,5 @@
 -- LeanTensor/Math/VerifiedInterval.lean
-import Lib.Lean
+import Lean
 
 namespace LeanTensor
 

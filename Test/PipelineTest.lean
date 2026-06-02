@@ -1,7 +1,7 @@
 -- LeanTensor/Test/PipelineTest.lean
-import Lib.LLVM
-import Lib.Compiler
-import Lib.Driver
+import LLVM
+import Compiler
+import Driver
 
 namespace Lib.Test
 

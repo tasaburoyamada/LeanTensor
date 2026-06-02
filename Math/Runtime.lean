@@ -1,4 +1,4 @@
-import Lib.Lean
+import Lean
 Math.Tensor
 
 namespace Lib

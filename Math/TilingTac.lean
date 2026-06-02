@@ -1,5 +1,5 @@
 -- LeanTensor/Backend/TilingTac.lean
-import Lib.Lean
+import Lean
 
 open Lean Elab Tactic Meta
 

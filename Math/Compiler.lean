@@ -1,7 +1,7 @@
 -- LeanTensor/Backend/Compiler.lean
 Math.Tensor
 Math.Ops
-import Lib.LLVM
+import LLVM
 
 namespace Lib
 

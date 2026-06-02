@@ -1,4 +1,4 @@
-import Lib.Compiler
+import Compiler
 
 open Lib
 

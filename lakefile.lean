@@ -6,7 +6,7 @@ package «LeanTensor» where
 
 lean_lib «LeanTensor» where
   -- add library configuration options here
-  srcDir := "Lib"
+  srcDir := "."
 
 extern_lib «leantensor_ops» pkg := do
   let name := nameToStaticLib "leantensor_ops"
