@@ -34,6 +34,13 @@ LEAN_EXPORT double leantensor_bitcast_u64_f64(uint64_t bits) {
     return u.d;
 }
 
+#include <immintrin.h>
+#include <xmmintrin.h>
+
+LEAN_EXPORT void leantensor_flush_denormals_to_zero() {
+    _mm_setcsr(_mm_getcsr() | 0x8040); // Set FTZ (bit 15) and DAZ (bit 6)
+}
+
 LEAN_EXPORT void leantensor_call_op(void* symbol, size_t a, size_t b, size_t out) {
     tensor_op_ptr op = (tensor_op_ptr)symbol;
     op((double*)a, (double*)b, (double*)out);

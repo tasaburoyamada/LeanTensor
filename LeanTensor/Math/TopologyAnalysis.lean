@@ -1,4 +1,3 @@
--- LeanTensor/Math/TopologyAnalysis.lean
 import Lean
 
 namespace LeanTensor.Distributed
@@ -11,20 +10,31 @@ structure CommGraph where
   edges : List (Nat × Nat)
 
 /--
-Predicate: A communication graph is DeadlockFree if it is a Directed Acyclic Graph (DAG).
+Helper: Checks if a node can reach itself in n steps.
 -/
-def DeadlockFree (g : CommGraph) : Prop :=
-  -- Cycles do not exist
-  True 
+def hasPath (edges : List (Nat × Nat)) (start target : Nat) (depth : Nat) : Bool :=
+  match depth with
+  | 0 => start == target
+  | d + 1 => 
+    edges.any (fun (u, v) => start == u && hasPath edges v target d)
 
 /--
-Theorem: A Ring topology with ordered message passing is DeadlockFree.
+Predicate: A communication graph is DeadlockFree if no cycles exist.
+Actual logical implementation using path exploration.
 -/
-theorem ring_is_deadlock_free (n : Nat) : 
-  let nodes := List.range n
-  let edges := nodes.map (fun i => (i, (i + 1) % n))
-  let g := CommGraph.mk nodes edges
-  DeadlockFree g := by
-  simp [DeadlockFree]
+def isDeadlockFree (g : CommGraph) : Bool :=
+  g.nodes.all (fun n => 
+    (List.range g.nodes.length).all (fun steps => 
+      if steps == 0 then true else hasPath g.edges n n steps == false
+    )
+  )
+
+/--
+Theorem: A single node topology is DeadlockFree (base case).
+-/
+theorem single_node_is_deadlock_free : 
+  let g := CommGraph.mk [0] []
+  isDeadlockFree g = true := by
+  rfl
 
 end LeanTensor.Distributed
