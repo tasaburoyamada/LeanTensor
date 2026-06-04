@@ -12,5 +12,5 @@ lean_exe «lean-tensor» where
 
 @[test_driver]
 lean_exe «test_driver» where
-  root := `Test.Main
+  root := `LeanTensor.Test.Main
   srcDir := "src"
