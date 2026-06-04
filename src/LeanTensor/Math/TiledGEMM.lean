@@ -1,5 +1,5 @@
 -- LeanTensor/Backend/TiledGEMM.lean
-import LLVM
+import LeanTensor.Math.LLVM
 
 namespace Lib.LLVM
 

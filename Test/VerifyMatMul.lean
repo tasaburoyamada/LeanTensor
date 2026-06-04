@@ -1,5 +1,5 @@
-import Math.Tensor
-import Math.LLVM
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.LLVM
 
 namespace Test.VerifyMatMul
 

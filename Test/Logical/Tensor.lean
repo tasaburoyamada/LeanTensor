@@ -1,4 +1,4 @@
-import Math.Tensor
+import LeanTensor.Math.Tensor
 
 namespace LeanTensor.Logical
 

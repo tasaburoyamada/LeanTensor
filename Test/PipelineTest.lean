@@ -1,5 +1,5 @@
 -- LeanTensor/Test/PipelineTest.lean
-import LLVM
+import LeanTensor.Math.LLVM
 import Compiler
 import Driver
 

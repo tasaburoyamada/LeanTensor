@@ -1,5 +1,5 @@
-Math.Gguf.Types
-Math.Gguf.Reader
+import LeanTensor.Math.Gguf.Types
+import LeanTensor.Math.Gguf.Reader
 
 namespace Lib.Gguf
 
@@ -91,4 +91,34 @@ partial def parseGgufMetadata (path : String) : IO (Except String (GgufHeader ×
 
   return .ok (header, kvs.reverse)
 
-end LeanTensor.Gguf
+/-- GGUF テンソルの情報を読み込む -/
+def readTensorInfo (buf : ByteArray) (off : Nat) : Option (GgufTensorInfo × Nat) := do
+  let (name, off1) ← readGgufString buf off
+  let (n_dims_bytes, off2) ← readBytes buf off1 4
+  let n_dims := bytesToUInt32Le n_dims_bytes |>.toNat
+  let mut dims := []
+  let mut currentOff := off2
+  for _ in [0:n_dims] do
+    let (dim_bytes, next) ← readBytes buf currentOff 8
+    dims := bytesToNatLe dim_bytes :: dims
+    currentOff := next
+  let (type_bytes, off3) ← readBytes buf currentOff 4
+  let (offset_bytes, off4) ← readBytes buf off3 8
+  return ({ name := name, dimensions := dims.reverse, type := bytesToUInt32Le type_bytes, offset := bytesToUInt64Le offset_bytes }, off4)
+
+/-- テンソル情報テーブルを全件パースする -/
+def parseGgufTensorInfos (buf : ByteArray) (startOff : Nat) (count : Nat) : List GgufTensorInfo × Nat :=
+  let rec loop (acc : List GgufTensorInfo) (off : Nat) (remaining : Nat) : List GgufTensorInfo × Nat :=
+    if h : remaining = 0 then (acc.reverse, off)
+    else match readTensorInfo buf off with
+      | some (info, next) => 
+          have : remaining - 1 < remaining := by
+            match remaining with
+            | 0 => contradiction
+            | n + 1 => simp
+          loop (info :: acc) next (remaining - 1)
+      | none => (acc.reverse, off)
+  termination_by remaining
+  loop [] startOff count
+
+end Lib.Gguf

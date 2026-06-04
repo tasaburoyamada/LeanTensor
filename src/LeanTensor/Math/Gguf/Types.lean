@@ -1,4 +1,4 @@
-Math.Shape
+import LeanTensor.Math.Shape
 
 namespace Lib.Gguf
 
@@ -27,4 +27,12 @@ structure GgufHeader where
   metadataCount : UInt64
 deriving Inhabited, Repr
 
-end LeanTensor.Gguf
+end Lib.Gguf
+
+/-- GGUF テンソル情報 -/
+structure GgufTensorInfo where
+  name : String
+  dimensions : List Nat
+  type : UInt32
+  offset : UInt64
+deriving Inhabited, Repr

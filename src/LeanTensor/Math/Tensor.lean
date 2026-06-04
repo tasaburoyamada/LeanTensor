@@ -1,4 +1,4 @@
-import Math.Shape
+import LeanTensor.Math.Shape
 
 namespace LeanTensor
 

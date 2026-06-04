@@ -1,5 +1,3 @@
--- LeanTensor/Math/Shape.lean
-Math.ib.Data.List.Basic
 
 namespace LeanTensor
 

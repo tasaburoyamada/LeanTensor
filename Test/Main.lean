@@ -1,7 +1,7 @@
-import Tensor
-import LLVM
-import Logical.Tensor
-import Physical.Alignment
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.LLVM
+import Test.Logical.Tensor
+import Test.Physical.Alignment
 
 namespace LeanTensor.Test
 
