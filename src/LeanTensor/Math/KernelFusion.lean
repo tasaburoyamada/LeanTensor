@@ -1,6 +1,6 @@
-Math.Autograd
+import LeanTensor.Math.Autograd
 
-namespace Lib
+namespace LeanTensor.Backend
 
 /--
 A simple heuristic to find fusible sub-graphs.

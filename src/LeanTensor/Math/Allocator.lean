@@ -1,5 +1,5 @@
 -- LeanTensor/Backend/Allocator.lean
-namespace Lib
+namespace LeanTensor.Backend
 
 /--
 A 64-byte aligned memory allocator for AVX-512 SIMD operations.

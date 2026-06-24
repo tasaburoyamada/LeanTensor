@@ -1,4 +1,4 @@
-namespace Lib
+namespace LeanTensor.Backend
 
 /--
 FFI link to physically set the CPU control register.

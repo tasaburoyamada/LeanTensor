@@ -19,11 +19,11 @@ import LeanTensor.Math.Gguf.Reader
 import LeanTensor.Math.Gguf.Parser
 import LeanTensor.Math.NN
 
-import Allocator
-import CPUConfig
-import Compiler
-import KernelFusion
+import LeanTensor.Math.Allocator
+import LeanTensor.Math.CPUConfig
+import LeanTensor.Math.Compiler
+import LeanTensor.Math.KernelFusion
 import LeanTensor.Math.LLVM
-import Runtime
-import TiledGEMM
-import TilingTac
+import LeanTensor.Math.Runtime
+import LeanTensor.Math.TiledGEMM
+import LeanTensor.Math.TilingTac

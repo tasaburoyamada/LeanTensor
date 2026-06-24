@@ -3,7 +3,7 @@ import Lean
 
 open Lean Elab Tactic Meta
 
-namespace Lib.MLIR
+namespace LeanTensor.Backend.MLIR
 
 /--
 A custom tactic to automatically compute and prove optimal loop tiling.

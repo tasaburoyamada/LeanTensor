@@ -1,7 +1,7 @@
-Math.Tensor
-Math.Ops
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
 
-namespace Lib.Autograd
+namespace LeanTensor.Autograd
 
 /--
 A computation graph node for Tensors.

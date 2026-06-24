@@ -1,9 +1,8 @@
-Math.Tensor
-Math.ib.Algebra.BigOperators.Group.List.Basic
+import LeanTensor.Math.Tensor
 
-namespace Lib.Math.External
+namespace LeanTensor.Math.External
 
-open Lib
+open LeanTensor
 
 /--
 Externally implemented element-wise addition with static shape safety.
@@ -19,7 +18,6 @@ def add {s : Shape} (a b : Tensor s) : Tensor s :=
   let res := Array.ofFn (n := s.prod) (fun idx => ffi_res.get! idx.val)
   { val := res, prop := by 
       rw [Array.size_ofFn]
-      simp [Shape.prod, List.prod_cons, List.prod_nil]
   }
 
 /--

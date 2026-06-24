@@ -1,7 +1,7 @@
-Math.Tensor
-Math.Ops
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
 
-namespace Lib.NN
+namespace LeanTensor.NN
 
 /--
 Matrix Multiplication (internal helper).

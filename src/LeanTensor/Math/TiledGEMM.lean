@@ -1,7 +1,7 @@
 -- LeanTensor/Backend/TiledGEMM.lean
 import LeanTensor.Math.LLVM
 
-namespace Lib.LLVM
+namespace LeanTensor.LLVM
 
 /--
 Generates a Tiled Matrix Multiplication kernel (GEMM).
@@ -13,9 +13,9 @@ def mkTiledGEMM (name : String) (tile_size : Nat) : LLVMFunction :=
     retType := .void,
     args := [(.ptr .double, "a"), (.ptr .double, "b"), (.ptr .double, "out"), (.i64, "M"), (.i64, "K"), (.i64, "N")],
     body := [
-      .fadd "partial_sum" "va" "vb",
+      .add .double "va" "vb" "partial_sum",
       .store .double "res" "pout"
     ]
   }
 
-end LeanTensor.Backend.LLVM
+end LeanTensor.LLVM

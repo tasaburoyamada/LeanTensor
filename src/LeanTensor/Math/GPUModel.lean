@@ -1,6 +1,6 @@
 import Lean
 
-namespace Lib.GPU
+namespace LeanTensor.GPU
 
 structure Dim3 where
   x : Nat

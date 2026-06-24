@@ -1,6 +1,6 @@
 import Lean
 
-namespace Lib.Distributed
+namespace LeanTensor.Distributed
 
 /--
 A simplified directed graph representing communication dependencies.

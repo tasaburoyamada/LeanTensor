@@ -1,10 +1,10 @@
 -- LeanTensor/Math/IndexProof.lean
-Math.Tensor
-Math.GPUModel
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.GPUModel
 
-namespace Lib.GPU
+namespace LeanTensor.GPU
 
-open Lib
+open LeanTensor
 
 /--
 Predicate: A ThreadID is valid for a given Tensor if its global index

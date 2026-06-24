@@ -1,7 +1,7 @@
-Math.Tensor
-Math.Ops
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
 
-namespace Lib.Ecosystem
+namespace LeanTensor.Ecosystem
 
 /--
 A simplified Safetensors header info.

@@ -1,11 +1,11 @@
-Math.Tensor
-Math.Ops
-Math.Autograd
-Math.Tape
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
+import LeanTensor.Math.Autograd
+import LeanTensor.Math.Tape
 
-namespace Lib.Autograd
+namespace LeanTensor.Autograd
 
-open Lib
+open LeanTensor
 
 /--
 Computes the expected gradient of a Tensor expression with respect to a constant value.

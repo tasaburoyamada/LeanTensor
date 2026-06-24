@@ -1,8 +1,8 @@
 -- LeanTensor/Math/CollectiveOps.lean
-Math.Tensor
-Math.Ops
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
 
-namespace Lib.Distributed
+namespace LeanTensor.Distributed
 
 /--
 A distributed 'Rank' in a multi-node environment.

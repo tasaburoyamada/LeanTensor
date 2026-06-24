@@ -1,7 +1,7 @@
 import Lean
-Math.Tensor
+import LeanTensor.Math.Tensor
 
-namespace Lib
+namespace LeanTensor.Backend
 
 /--
 Dynamic Linker interface for Lean.

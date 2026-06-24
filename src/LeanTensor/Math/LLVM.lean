@@ -60,4 +60,16 @@ def Instr.toString : Instr → String
   | .bitcast f t s d => s!"  %{d} = bitcast {f.toString} %{s} to {t.toString}"
   | .ret_void => "  ret void"
 
+structure LLVMFunction where
+  name : String
+  retType : LLVMType
+  args : List (LLVMType × String)
+  body : List Instr
+
+def LLVMFunction.toString (fn : LLVMFunction) : String := Id.run do
+  let argsStr := ", ".intercalate (fn.args.map (fun (t, n) => s!"{t.toString} %{n}"))
+  let header := s!"define {fn.retType.toString} @{fn.name}({argsStr}) " ++ "{\n"
+  let body := "\n".intercalate (fn.body.map Instr.toString)
+  return header ++ body ++ "\n}"
+
 end LeanTensor.LLVM

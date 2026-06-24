@@ -1,5 +1,5 @@
 -- LeanTensor/Math/Reshape.lean
-Math.Tensor
+import LeanTensor.Math.Tensor
 
 namespace LeanTensor
 

@@ -1,8 +1,8 @@
 -- LeanTensor/Math/Tape.lean
-Math.Tensor
-Math.Ops
+import LeanTensor.Math.Tensor
+import LeanTensor.Math.Ops
 
-namespace Lib.Autograd
+namespace LeanTensor.Autograd
 
 /--
 A primitive operation recorded on the tape.

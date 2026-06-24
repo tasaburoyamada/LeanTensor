@@ -1,6 +1,5 @@
 -- LeanTensor/Math/Slicing.lean
-Math.Tensor
-Math.ib.Data.List.Basic
+import LeanTensor.Math.Tensor
 
 namespace LeanTensor
 

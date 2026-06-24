@@ -7,6 +7,14 @@ def add {s : Shape} (a b : Tensor s) : Tensor s :=
   { val := Array.zipWith (· + ·) a.val b.val,
     prop := by rw [Array.size_zipWith, a.prop, b.prop, Nat.min_self] }
 
+def sub {s : Shape} (a b : Tensor s) : Tensor s :=
+  { val := Array.zipWith (· - ·) a.val b.val,
+    prop := by rw [Array.size_zipWith, a.prop, b.prop, Nat.min_self] }
+
+def mul {s : Shape} (a b : Tensor s) : Tensor s :=
+  { val := Array.zipWith (· * ·) a.val b.val,
+    prop := by rw [Array.size_zipWith, a.prop, b.prop, Nat.min_self] }
+
 def matmul {m k n : Nat} (A : Tensor [m, k]) (B : Tensor [k, n]) : Tensor [m, n] :=
   let res_fa := Native.matmulNative (FloatArray.mk A.val) (FloatArray.mk B.val) (UInt64.ofNat m) (UInt64.ofNat k) (UInt64.ofNat n)
   { val := res_fa.data, prop := sorry }
