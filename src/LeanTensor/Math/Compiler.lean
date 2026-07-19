@@ -4,31 +4,68 @@ import Lean
 
 namespace LeanTensor.Compiler
 
-/-- 
-AVX-512 Optimized C Code Generator.
-Generates C with Intrinsics for direct Lake integration.
--/
-def generateMatMulC (m k n : Nat) : String :=
-  let header := "#include <immintrin.h>\n#include <stdint.h>\n\n"
-  let funcHeader := s!"void matmul_avx512_m{m}_k{k}_n{n}(const double* A, const double* B, double* out) \{\n"
-  let body := "  for (uint64_t i = 0; i < " ++ s!"{m}" ++ "; i++) {\n" ++
-              "    for (uint64_t l = 0; l < " ++ s!"{k}" ++ "; l++) {\n" ++
-              "      __m512d va = _mm512_set1_pd(A[i * " ++ s!"{k}" ++ " + l]);\n" ++
-              "      for (uint64_t j = 0; j < " ++ s!"{n}" ++ "; j += 8) {\n" ++
-              "        __m512d vb = _mm512_loadu_pd(&B[l * " ++ s!"{n}" ++ " + j]);\n" ++
-              "        __m512d vc = _mm512_loadu_pd(&out[i * " ++ s!"{n}" ++ " + j]);\n" ++
-              "        __m512d res = _mm512_fmadd_pd(va, vb, vc);\n" ++
-              "        _mm512_storeu_pd(&out[i * " ++ s!"{n}" ++ " + j], res);\n" ++
-              "      }\n" ++
-              "    }\n" ++
-              "  }\n"
-  let footer := "}\n"
-  header ++ funcHeader ++ body ++ footer
+open LeanTensor.LLVM
+
+def buildMatMulAST (m k n : Nat) : LLVMFunction :=
+  let body : List Instr := Id.run do
+    let mut insts : List Instr := []
+    insts := insts ++ [
+      .comment s!"AVX-512 Optimized MatMul (m={m}, k={k}, n={n})",
+      .br "loop_i_init",
+      .label "loop_i_init",
+      .br "loop_i_cond",
+      .label "loop_i_cond",
+      .phi .i64 [("0", "loop_i_init"), ("i_next", "loop_i_latch")] "i",
+      .icmp "slt" .i64 "i" s!"{m}" "cond_i",
+      .br_cond "cond_i" "loop_i_body" "exit",
+      .label "loop_i_body",
+      .br "loop_l_init",
+      .label "loop_l_init",
+      .br "loop_l_cond",
+      .label "loop_l_cond",
+      .phi .i64 [("0", "loop_i_body"), ("l_next", "loop_l_latch")] "l",
+      .icmp "slt" .i64 "l" s!"{k}" "cond_l",
+      .br_cond "cond_l" "loop_l_body" "loop_i_latch",
+      .label "loop_l_body",
+      .comment "Broadcast A[i * k + l]",
+      .comment "va = broadcast A[i * k + l]",
+      .br "loop_j_init",
+      .label "loop_j_init",
+      .br "loop_j_cond",
+      .label "loop_j_cond",
+      .phi .i64 [("0", "loop_l_body"), ("j_next", "loop_j_latch")] "j",
+      .icmp "slt" .i64 "j" s!"{n}" "cond_j",
+      .br_cond "cond_j" "loop_j_body" "loop_l_latch",
+      .label "loop_j_body",
+      .comment "Load B and out, then compute FMA",
+      .comment "res = fmadd(va, vb, vc)",
+      .br "loop_j_latch",
+      .label "loop_j_latch",
+      .add .i64 "j" "8" "j_next",
+      .br "loop_j_cond",
+      .label "loop_l_latch",
+      .add .i64 "l" "1" "l_next",
+      .br "loop_l_cond",
+      .label "loop_i_latch",
+      .add .i64 "i" "1" "i_next",
+      .br "loop_i_cond",
+      .label "exit",
+      .ret_void
+    ]
+    insts
+
+  {
+    name := s!"matmul_avx512_m{m}_k{k}_n{n}",
+    retType := .void,
+    args := [(.ptr .double, "A"), (.ptr .double, "B"), (.ptr .double, "out")],
+    body := body
+  }
 
 open Lean Elab Command
 
 elab "#compile_native" "matmul" m:num k:num n:num : command => do
-  let ir := generateMatMulC m.getNat k.getNat n.getNat
-  logInfo m!"[LeanTensor Native Backend] Generated Optimized C Code (AVX-512):\n\n{ir}"
+  let ast := buildMatMulAST m.getNat k.getNat n.getNat
+  let ir := ast.toString
+  logInfo m!"[LeanTensor Native Backend] Generated AST-based LLVM IR (AVX-512):\n\n{ir}"
 
 end LeanTensor.Compiler

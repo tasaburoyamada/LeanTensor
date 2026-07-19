@@ -1,0 +1,10 @@
+Timestamp: 2026-07-19T13:43:25+09:00
+Instruction:
+無論方針Aで。実行して。
+
+Planned Steps:
+1. 不要ファイル（GPUModel.lean, AllInOne.lean）の削除承認をユーザーに依頼
+2. 承認後、これらのファイルを削除し、src/LeanTensor.lean からのインポート記述を除去
+3. Ops.lean 内の sorry の解消（静的形状保証の証明記述の整備）
+4. Compiler.lean の文字列置換コード生成を廃止し、LLVM ASTベースの直接出力/コンパイルにリファクタリング
+5. 総合試験・動作確認

@@ -2,7 +2,7 @@ import LeanTensor.Math.Tensor
 import LeanTensor.Math.Shape
 import LeanTensor.Math.Ops
 import LeanTensor.Math.Indexing
-import LeanTensor.Math.IndexProof
+
 import LeanTensor.Math.Reshape
 import LeanTensor.Math.Slicing
 import LeanTensor.Math.ExternalOps
@@ -13,7 +13,7 @@ import LeanTensor.Math.CollectiveOps
 import LeanTensor.Math.TopologyAnalysis
 import LeanTensor.Math.Safetensors
 import LeanTensor.Math.VerifiedInterval
-import LeanTensor.Math.GPUModel
+
 import LeanTensor.Math.Gguf.Types
 import LeanTensor.Math.Gguf.Reader
 import LeanTensor.Math.Gguf.Parser
