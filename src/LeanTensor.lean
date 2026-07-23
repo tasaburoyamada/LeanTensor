@@ -1,6 +1,8 @@
+import Lbir
 import LeanTensor.Math.Tensor
 import LeanTensor.Math.Shape
 import LeanTensor.Math.Ops
+
 import LeanTensor.Math.Indexing
 
 import LeanTensor.Math.Reshape

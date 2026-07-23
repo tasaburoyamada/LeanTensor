@@ -1,5 +1,7 @@
+import Lbir
 import LeanTensor.Math.Tensor
 import LeanTensor.Math.Native
+
 
 namespace LeanTensor
 

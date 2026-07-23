@@ -1,0 +1,6 @@
+@CONCEPT: LeanTensor High-Performance Formal Verification Tensor Library
+@SHIFT: LBIR_INTEGRATED_AND_DOCUMENTED
+@STATE: SPECIFICATION_COMPLETE (Phase 1.8)
+
+[LOG_HISTORY]
+- 2026-07-23T15:44:45+09:00: Applied Lbir dependency to lakefile.lean and imports across src/. Standardized docs/ into doc/ with C4 L1~L3 architecture specification. 100% build verified.

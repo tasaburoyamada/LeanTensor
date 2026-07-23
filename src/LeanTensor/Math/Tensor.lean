@@ -1,4 +1,6 @@
+import Lbir
 import LeanTensor.Math.Shape
+
 
 namespace LeanTensor
 
