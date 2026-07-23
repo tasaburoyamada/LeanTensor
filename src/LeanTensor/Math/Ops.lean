@@ -18,15 +18,17 @@ def mul {s : Shape} (a b : Tensor s) : Tensor s :=
 def matmul {m k n : Nat} (A : Tensor [m, k]) (B : Tensor [k, n]) : Tensor [m, n] :=
   let res_fa := Native.matmulNative (FloatArray.mk A.val) (FloatArray.mk B.val) (UInt64.ofNat m) (UInt64.ofNat k) (UInt64.ofNat n)
   let expected_size := m * n
-  let val := if h : res_fa.data.size = expected_size then res_fa.data else Array.mk (List.replicate expected_size 0.0)
-  { val := val,
-    prop := by
-      split
-      · rename_i h
-        simp [Shape.prod, List.prod]
-        exact h
-      · simp [Shape.prod, List.prod, Array.size]
-  }
+  if h : res_fa.data.size = expected_size then
+    { val := res_fa.data, prop := by dsimp [expected_size] at h; rw [h]; simp [Shape.prod, List.prod] }
+  else
+    { val := Array.mk (List.replicate expected_size 0.0), prop := by dsimp [expected_size]; simp [Shape.prod, List.prod, Array.size] }
+
+
+
+
+
+
+
 
 def rmsnorm {n : Nat} (x : Tensor [n]) (weight : Tensor [n]) (eps : Float := 1e-5) : Tensor [n] :=
   let res := Array.ofFn (n := n) (fun i => x.val[i.val]! * weight.val[i.val]!)
